@@ -1,7 +1,7 @@
 import pytest
 from pwdlib.exceptions import UnknownHashError
 
-from app.core.security import hash_password, verify_password
+from app.auth.hashing import hash_password, verify_password
 
 
 async def test_hash_password(password):
