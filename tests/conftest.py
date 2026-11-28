@@ -32,10 +32,10 @@ async def async_test_session(engine):
     async with engine.connect() as conn:
         transaction = await conn.begin()
         async with AsyncSession(
-                bind=conn,
-                join_transaction_mode="create_savepoint",
-                expire_on_commit=False
-            ) as session:
+            bind=conn,
+            join_transaction_mode="create_savepoint",
+            expire_on_commit=False,
+        ) as session:
             yield session
 
         await transaction.rollback()
@@ -43,7 +43,9 @@ async def async_test_session(engine):
 
 @pytest.fixture
 def make_user(session):
-    async def _make_user(email: str, name: str = "user", password: str = "12345"):
+    async def _make_user(
+        email: str, name: str = "user", password: str = "12345"
+    ):
         user = User(
             name=name,
             email=email,

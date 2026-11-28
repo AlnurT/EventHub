@@ -9,7 +9,9 @@ async def test_event_model(user, event) -> None:
     assert event.is_cancelled is False
 
 
-async def test_event_organizer_to_null_after_delete(session: AsyncSession, user, event) -> None:
+async def test_event_organizer_to_null_after_delete(
+    session: AsyncSession, user, event
+) -> None:
     await session.delete(user)
     await session.flush()
     await session.refresh(event)

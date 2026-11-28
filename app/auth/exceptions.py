@@ -1,0 +1,9 @@
+from app.exceptions import AppError
+
+
+class AuthError(AppError):
+    """Базовая ошибка авторизации."""
+
+
+class TokenDecodeError(AuthError):
+    """Токен невалиден или просрочен."""
