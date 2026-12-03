@@ -7,3 +7,7 @@ class AuthError(AppError):
 
 class TokenDecodeError(AuthError):
     """Токен невалиден или просрочен."""
+
+
+class EmailAlreadyExistsError(AuthError):
+    """Email уже существует."""

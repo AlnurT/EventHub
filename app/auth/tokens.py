@@ -2,16 +2,11 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import jwt
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from app.auth.exceptions import TokenDecodeError
+from app.auth.schema import TokenPayload
 from app.core.config import settings
-
-
-class TokenPayload(BaseModel):
-    sub: UUID
-    iat: datetime
-    exp: datetime
 
 
 def jwt_encode(user_id: UUID, expires_delta: timedelta | None = None) -> str:
