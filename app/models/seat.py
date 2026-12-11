@@ -13,12 +13,12 @@ if TYPE_CHECKING:
 
 class Seat(Base):
     __tablename__ = "seats"
-    __table_args__ = (
-        UniqueConstraint("event_id", "row", "number"),
-    )
+    __table_args__ = (UniqueConstraint("event_id", "row", "number"),)
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
-    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id", ondelete="RESTRICT"))
+    event_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("events.id", ondelete="RESTRICT")
+    )
     row: Mapped[int]
     number: Mapped[int]
     version: Mapped[int] = mapped_column(default=0)
