@@ -1,33 +1,41 @@
-from sqlalchemy import insert
+from uuid import UUID
+
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.exceptions import EmailAlreadyExistsError
-from app.auth.schema import UserCreate, UserRead
 from app.models import User
 
 
 class UserRepository:
-    model = User
-
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def create(self, user: UserCreate) -> UserRead:
+    async def create(
+        self, *, email: str, name: str, hashed_password: str
+    ) -> User:
         try:
-            create_stmt = (
-                insert(self.model)
-                .values(**user.model_dump())
-                .returning(self.model)
+            user = User(
+                email=email,
+                name=name,
+                hashed_password=hashed_password,
             )
-            result = await self.session.execute(create_stmt)
-            res = result.scalar_one()
-            return UserRead.model_validate(res, from_attributes=True)
+            async with self.session.begin_nested():
+                self.session.add(user)
+                await self.session.flush()
+
         except IntegrityError as exc:
-            raise EmailAlreadyExistsError("Email duplicate") from exc
+            if "uq_users_email" in str(exc.orig):
+                raise EmailAlreadyExistsError("Email duplicate") from exc
+            raise
 
-    async def get_user_by_id(self, email: str):
-        pass
+        return user
 
-    async def get_user_by_email(self, email: str):
-        pass
+    async def get_by_id(self, user_id: UUID) -> User | None:
+        return await self.session.get(User, user_id)
+
+    async def get_by_email(self, email: str) -> User | None:
+        get_stmt = select(User).where(User.email == email)
+        user = await self.session.scalars(get_stmt)
+        return user.one_or_none()

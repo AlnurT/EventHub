@@ -1,23 +1,31 @@
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints
 
 from app.models.user import Role
 
+NameStr = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=255),
+]
+LowerEmail = Annotated[
+    EmailStr,
+    StringConstraints(to_lower=True, strip_whitespace=True, max_length=255),
+]
+
 
 class UserBase(BaseModel):
-    name: str = Field(max_length=255)
-    email: str = Field(max_length=255)
-    role: Role
+    model_config = ConfigDict(from_attributes=True)
 
-
-class UserCreate(UserBase):
-    hashed_password: str
+    name: NameStr
+    email: LowerEmail
 
 
 class UserRead(UserBase):
     id: UUID
+    role: Role
     created_at: datetime
 
 
