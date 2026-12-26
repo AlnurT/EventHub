@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.auth.schema import UserBase, UserCreate
+from app.auth.schema import UserBase, UserCreate, UserLogin
 
 EMAIL = "user@example.com"
 NAME = "user"
@@ -111,3 +111,41 @@ def test_role_is_not_accepted() -> None:
         }
     )
     assert not hasattr(user, "role")
+
+
+# --- login ---
+
+
+def test_login_email_is_normalized() -> None:
+    email = "  User@Example.com  "
+    user = UserLogin(
+        email=email,
+        password="1" * 8,
+    )
+    assert user.email == "user@example.com"
+
+
+def test_login_email_too_long() -> None:
+    with pytest.raises(ValidationError):
+        UserLogin(
+            email="a" * 256 + "@example.com",
+            password="1" * 8,
+        )
+
+
+@pytest.mark.parametrize("length", [1, 8, 128, 129])
+def test_login_password_no_length_limit(length: int) -> None:
+    password = "1" * length
+    user = UserLogin(
+        email=EMAIL,
+        password=password,
+    )
+    assert user.password == password
+
+
+def test_login_password_not_in_repr() -> None:
+    password = "S3cretValue!"
+    user = UserLogin(email=EMAIL, password=password)
+
+    assert password not in repr(user)
+    assert password not in str(user)

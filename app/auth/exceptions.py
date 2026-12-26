@@ -11,3 +11,7 @@ class TokenDecodeError(AuthError):
 
 class EmailAlreadyExistsError(AuthError):
     """Email уже существует."""
+
+
+class InvalidCredentialsError(AuthError):
+    """Неверный email или пароль."""

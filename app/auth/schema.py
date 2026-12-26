@@ -27,6 +27,11 @@ class UserBase(BaseModel):
     email: LowerEmail
 
 
+class UserLogin(BaseModel):
+    email: LowerEmail
+    password: str = Field(repr=False)
+
+
 class UserCreate(UserBase):
     password: PasswordStr = Field(repr=False)
 
